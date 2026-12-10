@@ -137,15 +137,24 @@ function renderEntrada(erro) {
   $('#form-entrada').onsubmit = async (ev) => {
     ev.preventDefault();
     const f = new FormData(ev.target);
-    const url = String(f.get('url')).trim();
-    if (!/^https:\/\/script\.google(usercontent)?\.com\/.+\/exec/.test(url)) { renderEntrada('O URL deve começar por https://script.google.com/macros/s/ e terminar em /exec'); return; }
+    // Aceita o endereço mesmo com espaços, quebras de linha ou texto à volta (ex.: copiado de uma mensagem).
+    const bruto = String(f.get('url') || '').replace(/\s+/g, '');
+    const achado = bruto.match(/https:\/\/script\.google\.com\/(?:a\/[^/]+\/)?macros\/s\/[A-Za-z0-9_-]{20,}\/exec/);
+    const url = achado ? achado[0] : bruto;
+    if (!achado) { renderEntrada('O endereço deve começar por https://script.google.com/macros/s/ e terminar em /exec. Cola-o outra vez (de preferência pelo código QR).'); return; }
     S.url = url; LS.set('url', url); S.demo = false; LS.set('demo', false);
     const btn = ev.target.querySelector('button'); btn.disabled = true; btn.textContent = 'A entrar…';
     try {
       const r = await api('login', { senha: f.get('senha'), dispositivo: dispositivo() });
       S.token = r.token; LS.set('token', r.token);
       renderApp(); ir(location.hash.replace('#', '') || 'inicio');
-    } catch (e) { renderEntrada(e.message); }
+    } catch (e) {
+      // No ecrã de entrada, "sem ligação" com internet ativa quase sempre significa endereço errado.
+      const semRede = /Sem ligação/.test(e.message);
+      renderEntrada(semRede && navigator.onLine
+        ? 'Não consegui falar com o servidor. A internet parece estar a funcionar, por isso o mais provável é o endereço ter uma letra a mais ou a menos. Confirma que termina em …/exec e cola-o outra vez pelo código QR.'
+        : e.message);
+    }
   };
   $('#ver-demo').onclick = () => { S.demo = true; LS.set('demo', true); S.token = 'demo'; renderApp(); ir('inicio'); };
 }

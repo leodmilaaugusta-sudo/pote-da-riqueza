@@ -2,8 +2,8 @@
  * Guarda a "casca" da app para abrir sem rede. Os dados financeiros NUNCA são guardados pelo
  * service worker: os pedidos ao Google Apps Script vão sempre à rede. */
 // Ao mudar a app: subir VERSAO aqui E o ?v= em index.html (styles.css e app.js).
-const VERSAO = 'pote-v1.0.2';
-const CASCA = ['./', './index.html', './styles.css?v=1.0.2', './app.js?v=1.0.2', './manifest.webmanifest',
+const VERSAO = 'pote-v1.0.3';
+const CASCA = ['./', './index.html', './styles.css?v=1.0.3', './app.js?v=1.0.3', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/logo.svg'];
 
 self.addEventListener('install', (e) => {
