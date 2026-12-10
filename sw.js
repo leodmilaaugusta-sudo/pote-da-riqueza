@@ -1,7 +1,7 @@
 /* Service worker do POTE DA RIQUEZA AI.
  * Guarda a "casca" da app para abrir sem rede. Os dados financeiros NUNCA são guardados pelo
  * service worker: os pedidos ao Google Apps Script vão sempre à rede. */
-const VERSAO = 'pote-v1.0.0';
+const VERSAO = 'pote-v1.0.1';
 const CASCA = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/logo.svg'];
 

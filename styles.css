@@ -100,6 +100,8 @@ label.campo > span { display: block; font-size: 13px; font-weight: 600; color: v
 .saldo .rotulo { color: #CFE3D8; font-size: 13px; }
 .saldo .valor { font-size: 34px; font-weight: 800; margin: 4px 0 14px; letter-spacing: -.5px; }
 .saldo .valor small { font-size: 16px; color: var(--dourado-2); font-weight: 700; }
+.saldo .extra { font-size: 12.5px; color: #CFE3D8; margin: -8px 0 14px; position: relative; z-index: 1; }
+.saldo .extra b { color: #fff; font-weight: 700; }
 .saldo .mini { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; position: relative; z-index: 1; }
 .saldo .mini div { background: rgba(255,255,255,.1); border-radius: 14px; padding: 10px 12px; }
 .saldo .mini span { display: block; font-size: 12px; color: #CFE3D8; }

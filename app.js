@@ -220,7 +220,8 @@ function viewInicio() {
   c.innerHTML = `
     <section class="saldo">
       <div class="rotulo">Saldo disponível</div>
-      <div class="valor num">${mt(P.saldos.total, true)} <small>MT</small></div>
+      <div class="valor num">${mt(P.saldos.disponivel ?? P.saldos.total, true)} <small>MT</small></div>
+      ${P.saldos.poupanca ? `<div class="extra">🐷 Poupança <b class="num">${mt(P.saldos.poupanca)}</b> · Total <b class="num">${mt(P.saldos.total)}</b></div>` : ''}
       <div class="mini">
         <div><span>🟢 Receitas do mês</span><b class="num">${mt(P.mes.receitas)}</b><div class="var">${esc(variacao(P.mes.receitas, P.mesAnterior.receitas))}</div></div>
         <div><span>🔴 Despesas do mês</span><b class="num">${mt(P.mes.despesas)}</b><div class="var">${esc(variacao(P.mes.despesas, P.mesAnterior.despesas))}</div></div>
@@ -695,7 +696,7 @@ async function subContas() {
   ligarVoltar();
   try {
     const s = await api('contas');
-    c.innerHTML = cabecalhoSub('Contas') + `<div class="cartao linha-flex"><span>Saldo total</span><b class="num" style="font-size:18px">${mt(s.total)}</b></div>
+    c.innerHTML = cabecalhoSub('Contas') + `<div class="cartao"><div class="linha-flex"><span>Disponível</span><b class="num" style="font-size:18px">${mt(s.disponivel ?? s.total)}</b></div>${s.poupanca ? `<div class="linha-flex" style="margin-top:6px"><span>🐷 Poupança</span><b class="num">${mt(s.poupanca)}</b></div><div class="linha-flex" style="margin-top:6px"><span>Total</span><b class="num">${mt(s.total)}</b></div>` : ''}</div>
       <div class="cartao"><ul class="lista">${s.contas.map((x) => `<li class="item"><div class="ico">${x.tipo === 'Banco' ? '🏦' : x.tipo === 'Carteira Móvel' ? '📱' : x.tipo === 'Poupança' ? '🐷' : '💵'}</div>
         <div class="info"><b>${esc(x.nome)}${x.ativa ? '' : ' (inativa)'}</b><small>${esc(x.tipo)}</small></div>
         <div style="text-align:right"><div class="val num ${x.saldo < 0 ? 'des' : ''}">${mt(x.saldo)}</div><button class="btn contorno pequeno" style="margin-top:4px" data-conta="${esc(x.id)}">Ajustar</button></div></li>`).join('')}</ul></div>
@@ -827,7 +828,7 @@ const Demo = (() => {
   const cats = [['Salário', 'RECEITA', '💼'], ['Negócio', 'RECEITA', '🏪'], ['Outras Receitas', 'RECEITA', '➕'], ['Alimentação', 'DESPESA', '🍽️'], ['Transporte', 'DESPESA', '🚌'], ['Eletricidade', 'DESPESA', '💡'], ['Comunicações', 'DESPESA', '📱'], ['Renda', 'DESPESA', '🏠'], ['Igreja e Doações', 'DESPESA', '⛪'], ['Outros', 'DESPESA', '📦']].map(([nome, tipo, icone]) => ({ nome, tipo, icone }));
   const painel = {
     geradoEm: new Date().toISOString(), geminiAtivo: true,
-    saldos: { total: 32450, contas: [{ id: 'c1', nome: 'Carteira', tipo: 'Dinheiro', saldo: 2100, ativa: true }, { id: 'c2', nome: 'M-Pesa', tipo: 'Carteira Móvel', saldo: 4050, ativa: true }, { id: 'c3', nome: 'e-Mola', tipo: 'Carteira Móvel', saldo: 300, ativa: true }, { id: 'c4', nome: 'Banco', tipo: 'Banco', saldo: 18000, ativa: true }, { id: 'c5', nome: 'Poupança', tipo: 'Poupança', saldo: 8000, ativa: true }] },
+    saldos: { total: 32450, disponivel: 24450, poupanca: 8000, contas: [{ id: 'c1', nome: 'Carteira', tipo: 'Dinheiro', saldo: 2100, ativa: true }, { id: 'c2', nome: 'M-Pesa', tipo: 'Carteira Móvel', saldo: 4050, ativa: true }, { id: 'c3', nome: 'e-Mola', tipo: 'Carteira Móvel', saldo: 300, ativa: true }, { id: 'c4', nome: 'Banco', tipo: 'Banco', saldo: 18000, ativa: true }, { id: 'c5', nome: 'Poupança', tipo: 'Poupança', saldo: 8000, ativa: true }] },
     mes: { receitas: 25000, despesas: 8050, saldo: 16950, porCategoria: { 'Alimentação': 4500, 'Eletricidade': 1500, 'Igreja e Doações': 1000, 'Transporte': 600, 'Comunicações': 450 }, receitasPorCategoria: { 'Salário': 25000 }, maioresDespesas: movs.filter((m) => m.tipo === 'DESPESA').sort((a, b) => b.valor - a.valor).slice(0, 4), nDespesas: 6 },
     mesAnterior: { receitas: 24000, despesas: 9800 },
     tendencia: [5, 4, 3, 2, 1, 0].map((k, i) => ({ mes: ym(k), receitas: [23000, 24500, 23800, 26000, 24000, 25000][i], despesas: [12000, 9800, 14100, 11200, 9800, 8050][i] })),
