@@ -1,12 +1,12 @@
 /* Service worker do POTE DA RIQUEZA AI.
  * Guarda a "casca" da app para abrir sem rede. Os dados financeiros NUNCA são guardados pelo
  * service worker: os pedidos ao Google Apps Script vão sempre à rede. */
-const VERSAO = 'pote-v1.0.1';
+const VERSAO = 'pote-v1.0.2';
 const CASCA = ['./', './index.html', './styles.css', './app.js', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png', './icons/logo.svg'];
 
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(CASCA)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSAO).then((c) => c.addAll(CASCA.map((u) => new Request(u, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {
@@ -19,8 +19,9 @@ self.addEventListener('fetch', (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== 'GET' || url.origin !== self.location.origin) return; // API e externos: rede
   // Rede primeiro (para receberes atualizações), cache se estiveres offline.
+  // cache: 'no-cache' obriga a confirmar com o servidor se há versão nova (pedido pequeno, com ETag).
   e.respondWith(
-    fetch(e.request).then((r) => {
+    fetch(e.request, { cache: 'no-cache' }).then((r) => {
       const copia = r.clone();
       caches.open(VERSAO).then((c) => c.put(e.request, copia));
       return r;
