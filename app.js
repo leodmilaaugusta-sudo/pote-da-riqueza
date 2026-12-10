@@ -518,9 +518,17 @@ function desenharChat(pendente) {
   box.innerHTML = S.chat.slice(-60).map((m) => `<div class="msg ${m.de}">${formatarMsg(m.t)}</div>`).join('') + (pendente ? '<div class="msg ia pensando">A pensar…</div>' : '');
   box.scrollTop = box.scrollHeight;
   const ultima = S.chat[S.chat.length - 1];
-  const chips = ultima && ultima.confirmar ? ['✅ SIM', '❌ NÃO'] : EXEMPLOS;
-  $('#chips').innerHTML = chips.map((t) => `<button type="button" class="${t.includes('SIM') ? 'sim' : t.includes('NÃO') ? 'nao' : ''}">${esc(t)}</button>`).join('');
-  $$('#chips button').forEach((b) => (b.onclick = () => enviarMsg(b.textContent.replace(/^[✅❌]\s*/, ''))));
+  const aConfirmar = ultima && ultima.confirmar;
+  const chips = aConfirmar ? ['✅ SIM', '❌ NÃO'] : EXEMPLOS;
+  $('#chips').innerHTML = chips.map((t) => `<button type="button" class="${t.includes('SIM') ? 'sim' : t.includes('NÃO') ? 'nao' : ''}">${esc(t)}</button>`).join('') +
+    (!aConfirmar && S.chat.length > 1 ? '<button type="button" class="nao" id="limpar-chat">🗑️ Limpar conversa</button>' : '');
+  $$('#chips button:not(#limpar-chat)').forEach((b) => (b.onclick = () => enviarMsg(b.textContent.replace(/^[✅❌]\s*/, ''))));
+  const lc = $('#limpar-chat');
+  if (lc) lc.onclick = async () => {
+    // Só limpa as mensagens guardadas neste telemóvel; os movimentos registados ficam como estão.
+    if (!(await confirmar('Limpar conversa?', 'Limpa as mensagens do Assistente neste telemóvel.\n\nOs movimentos já registados NÃO são apagados (para isso usa o Histórico).', 'Limpar', true))) return;
+    S.chat = []; LS.del('chat'); viewAssistente();
+  };
 }
 async function enviarMsg(t) {
   t = String(t || '').trim(); if (!t) return;
